@@ -1,0 +1,46 @@
+/* App.css */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Segoe UI', Helvetica, Arial, sans-serif; background-color: #d1d7db; }
+
+.app-container { display: flex; height: 100vh; max-width: 1600px; margin: 0 auto; background: white; box-shadow: 0 1px 1px rgba(0,0,0,0.06); }
+
+/* Sidebar (Lista de chats) */
+.sidebar { width: 30%; min-width: 300px; border-right: 1px solid #d1d7db; display: flex; flex-direction: column; background-color: #fff; }
+.sidebar-header { height: 60px; background-color: #f0f2f5; display: flex; justify-content: space-between; align-items: center; padding: 0 15px; border-bottom: 1px solid #d1d7db; }
+.sidebar-header h3 { color: #41525d; font-weight: 600; font-size: 18px; }
+.logout-btn { background: none; border: none; color: #d32f2f; cursor: pointer; font-weight: bold; }
+
+.chat-list { flex: 1; overflow-y: auto; }
+.chat-item { display: flex; align-items: center; padding: 12px 15px; cursor: pointer; border-bottom: 1px solid #f0f2f5; transition: background 0.2s; }
+.chat-item:hover { background-color: #f5f6f6; }
+.chat-item.active { background-color: #e9edef; }
+.chat-info { flex: 1; }
+.chat-name { font-size: 16px; color: #111b21; margin-bottom: 3px; }
+.chat-status { font-size: 13px; color: #667781; }
+.chat-status.ia-active { color: #008069; font-weight: bold; }
+
+/* Área Principal (Chat) */
+.main-chat { flex: 1; display: flex; flex-direction: column; background-color: #efeae2; background-image: url('https://user-images.githubusercontent.com/15075759/28719144-86dc0f70-73b1-11e7-911d-60d70fcded21.png'); background-size: cover; }
+.chat-header { height: 60px; background-color: #f0f2f5; display: flex; justify-content: space-between; align-items: center; padding: 0 20px; border-bottom: 1px solid #d1d7db; z-index: 10; }
+.chat-header h3 { color: #111b21; font-size: 16px; }
+
+.toggle-container { display: flex; align-items: center; gap: 10px; background: white; padding: 5px 15px; border-radius: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+.toggle-container label { font-size: 14px; color: #41525d; font-weight: 600; cursor: pointer; }
+
+.messages-area { flex: 1; padding: 20px 5%; overflow-y: auto; display: flex; flex-direction: column; }
+.message-row { display: flex; margin-bottom: 8px; }
+.message-row.user { justify-content: flex-start; }
+.message-row.assistant { justify-content: flex-end; }
+
+.message-bubble { max-width: 65%; padding: 8px 12px; border-radius: 8px; font-size: 14.5px; line-height: 1.4; color: #111b21; box-shadow: 0 1px 0.5px rgba(11,20,26,0.13); position: relative; }
+.user .message-bubble { background-color: #ffffff; border-top-left-radius: 0; }
+.assistant .message-bubble { background-color: #d9fdd3; border-top-right-radius: 0; }
+
+.message-time { font-size: 11px; color: #667781; text-align: right; margin-top: 5px; }
+
+.input-area { height: 62px; background-color: #f0f2f5; display: flex; align-items: center; padding: 10px 20px; gap: 15px; }
+.input-area input { flex: 1; height: 42px; border-radius: 8px; border: none; padding: 0 15px; font-size: 15px; outline: none; }
+.input-area button { background-color: #00a884; color: white; border: none; height: 42px; padding: 0 20px; border-radius: 8px; cursor: pointer; font-weight: bold; font-size: 15px; }
+.input-area button:hover { background-color: #008f6f; }
+
+.empty-state { margin: auto; color: #667781; font-size: 18px; background: rgba(255,255,255,0.8); padding: 20px; border-radius: 10px; }
