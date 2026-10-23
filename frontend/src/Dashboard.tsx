@@ -3,7 +3,37 @@ import './App.css';
 
 const API_URL = 'https://legal-whatsapp-bot-1789.onrender.com/api/admin';
 
-// Recibimos onLogout desde App.jsx
+// Función para generar un color aleatorio basado en el nombre
+const stringToColor = (str) => {
+  let hash = 0;
+  for (let i = 0; i < str.length; i++) hash = str.charCodeAt(i) + ((hash << 5) - hash);
+  const c = (hash & 0x00FFFFFF).toString(16).toUpperCase();
+  return '#' + '00000'.substring(0, 6 - c.length) + c;
+};
+
+// Componente de Avatar
+const Avatar = ({ nombre, telefono, size = 49 }) => {
+  const initial = nombre ? nombre.charAt(0).toUpperCase() : null;
+  const bgColor = nombre ? stringToColor(nombre) : '#dfe5e7';
+
+  return (
+    <div style={{
+      width: size, height: size, borderRadius: '50%',
+      backgroundColor: bgColor, color: 'white',
+      display: 'flex', justifyContent: 'center', alignItems: 'center',
+      fontSize: size * 0.4, fontWeight: 'bold', marginRight: '15px',
+      flexShrink: 0
+    }}>
+      {initial ? initial : (
+        // SVG del icono de persona anónima de WhatsApp
+        <svg viewBox="0 0 24 24" width={size * 0.6} height={size * 0.6} fill="#8696a0">
+          <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"></path>
+        </svg>
+      )}
+    </div>
+  );
+};
+
 export default function Dashboard({ onLogout }) {
   const [clientes, setClientes] = useState([]);
   const [clienteSeleccionado, setClienteSeleccionado] = useState(null);
@@ -11,59 +41,44 @@ export default function Dashboard({ onLogout }) {
   const [nuevoMensaje, setNuevoMensaje] = useState('');
   const messagesEndRef = useRef(null);
 
-  // Obtenemos el token guardado en el login
   const token = localStorage.getItem('auth_token');
-  // Preparamos los headers de autenticación
   const authHeaders = { 'Authorization': `Basic ${token}` };
 
-  // 1. Cargar clientes
   useEffect(() => {
     fetch(`${API_URL}/clientes`, { headers: authHeaders })
-      .then(res => {
-        if (res.status === 401) { onLogout(); return []; } // Si expira, logout
-        return res.ok ? res.json() : [];
-      })
+      .then(res => res.ok ? res.json() : [])
       .then(data => setClientes(Array.isArray(data) ? data : []))
       .catch(() => setClientes([]));
   }, []);
 
-  // 2. Cargar mensajes
   useEffect(() => {
     if (!clienteSeleccionado) return;
-
     const fetchMensajes = () => {
       fetch(`${API_URL}/clientes/${clienteSeleccionado.telefono}/mensajes`, { headers: authHeaders })
         .then(res => res.ok ? res.json() : [])
         .then(data => setMensajes(Array.isArray(data) ? data : []))
         .catch(() => setMensajes([]));
     };
-
     fetchMensajes();
     const interval = setInterval(fetchMensajes, 3000);
     return () => clearInterval(interval);
   }, [clienteSeleccionado]);
 
-  // Auto-scroll al final
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [mensajes]);
 
-  // 3. Cambiar Modo IA
   const toggleIA = async () => {
     const nuevoEstado = !clienteSeleccionado.modoIaActivo;
     await fetch(`${API_URL}/clientes/${clienteSeleccionado.telefono}/modo-ia`, {
       method: 'PATCH',
-      headers: {
-        'Content-Type': 'application/json',
-        ...authHeaders
-      },
+      headers: { 'Content-Type': 'application/json', ...authHeaders },
       body: JSON.stringify({ activo: nuevoEstado })
     });
     setClientes(clientes.map(c => c.telefono === clienteSeleccionado.telefono ? { ...c, modoIaActivo: nuevoEstado } : c));
     setClienteSeleccionado({ ...clienteSeleccionado, modoIaActivo: nuevoEstado });
   };
 
-  // 4. Enviar mensaje manual
   const enviarMensaje = async (e) => {
     e.preventDefault();
     if (!nuevoMensaje.trim()) return;
@@ -74,10 +89,7 @@ export default function Dashboard({ onLogout }) {
 
     await fetch(`${API_URL}/clientes/${clienteSeleccionado.telefono}/mensajes`, {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        ...authHeaders
-      },
+      headers: { 'Content-Type': 'application/json', ...authHeaders },
       body: JSON.stringify({ texto: msgTemp.contenido })
     });
   };
@@ -88,9 +100,7 @@ export default function Dashboard({ onLogout }) {
       <div className="sidebar">
         <div className="sidebar-header">
           <h3>Diligencias Bot</h3>
-          <button onClick={onLogout} style={{ color: 'red', background: 'none', border: 'none', cursor: 'pointer', fontWeight: 'bold' }}>
-            Salir
-          </button>
+          <button onClick={onLogout} className="logout-btn">Salir</button>
         </div>
         <div className="chat-list">
           {clientes.map(c => (
@@ -99,6 +109,7 @@ export default function Dashboard({ onLogout }) {
               onClick={() => setClienteSeleccionado(c)}
               className={`chat-item ${clienteSeleccionado?.id === c.id ? 'active' : ''}`}
             >
+              <Avatar nombre={c.nombre} telefono={c.telefono} />
               <div className="chat-info">
                 <div className="chat-name">{c.nombre || c.telefono}</div>
                 <div className={`chat-status ${c.modoIaActivo ? 'ia-active' : ''}`}>
@@ -115,10 +126,13 @@ export default function Dashboard({ onLogout }) {
         {clienteSeleccionado ? (
           <>
             <div className="chat-header">
-              <h3>{clienteSeleccionado.nombre || clienteSeleccionado.telefono}</h3>
+              <div style={{ display: 'flex', alignItems: 'center' }}>
+                <Avatar nombre={clienteSeleccionado.nombre} telefono={clienteSeleccionado.telefono} size={40} />
+                <h3>{clienteSeleccionado.nombre || clienteSeleccionado.telefono}</h3>
+              </div>
               <div className="toggle-container">
                 <label>Modo IA</label>
-                <input type="checkbox" checked={clienteSeleccionado.modoIaActivo} onChange={toggleIA} style={{ cursor: 'pointer', width: '18px', height: '18px' }} />
+                <input type="checkbox" checked={clienteSeleccionado.modoIaActivo} onChange={toggleIA} />
               </div>
             </div>
 
@@ -129,6 +143,8 @@ export default function Dashboard({ onLogout }) {
                     {m.contenido}
                     <div className="message-time">
                       {new Date(m.fecha).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                      {/* Doble check azul simulado */}
+                      {m.rol === 'assistant' && <span className="check-marks"> ✓✓</span>}
                     </div>
                   </div>
                 </div>
@@ -143,11 +159,19 @@ export default function Dashboard({ onLogout }) {
                 onChange={e => setNuevoMensaje(e.target.value)}
                 placeholder="Escribe un mensaje..."
               />
-              <button type="submit">Enviar</button>
+              <button type="submit">
+                {/* Ícono de enviar de WhatsApp */}
+                <svg viewBox="0 0 24 24" width="24" height="24" fill="white">
+                  <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"></path>
+                </svg>
+              </button>
             </form>
           </>
         ) : (
-          <div className="empty-state">Selecciona un chat para comenzar</div>
+          <div className="empty-state">
+            <h2>WhatsApp Web</h2>
+            <p>Selecciona un chat para comenzar</p>
+          </div>
         )}
       </div>
     </div>
