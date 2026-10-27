@@ -11,6 +11,15 @@ const stringToColor = (str) => {
   return '#' + '00000'.substring(0, 6 - c.length) + c;
 };
 
+// Función para formatear el teléfono (ej. 5214491234567 -> +52 1 449 123 4567)
+const formatPhone = (phone) => {
+  if (!phone) return '';
+  // Si es un número mexicano de 13 dígitos (52 + 1 + 10 dígitos)
+  if (phone.length === 13) {
+    return `+${phone.slice(0, 2)} ${phone.slice(2, 3)} ${phone.slice(3, 6)} ${phone.slice(6, 9)} ${phone.slice(9)}`;
+  }
+  return `+${phone}`;
+};
 // Componente de Avatar
 const Avatar = ({ nombre, telefono, size = 49 }) => {
   const initial = nombre ? nombre.charAt(0).toUpperCase() : null;
@@ -111,13 +120,19 @@ export default function Dashboard({ onLogout }) {
             >
               <Avatar nombre={c.nombre} telefono={c.telefono} />
               <div className="chat-info">
-                <div className="chat-name">{c.nombre || c.telefono}</div>
+                {/* Nombre en la primera línea */}
+                <div className="chat-name">{c.nombre || 'Sin nombre'}</div>
+                {/* Número en la segunda línea (en gris) */}
+                <div style={{ fontSize: '13px', color: '#667781', marginBottom: '2px' }}>
+                  {formatPhone(c.telefono)}
+                </div>
                 <div className={`chat-status ${c.modoIaActivo ? 'ia-active' : ''}`}>
                   {c.modoIaActivo ? '🤖 IA Activa' : '👤 Modo Manual'}
                 </div>
               </div>
             </div>
           ))}
+
         </div>
       </div>
 
@@ -125,55 +140,54 @@ export default function Dashboard({ onLogout }) {
       <div className="main-chat">
         {clienteSeleccionado ? (
           <>
+            // ... (En el header del chat)
             <div className="chat-header">
               <div style={{ display: 'flex', alignItems: 'center' }}>
                 <Avatar nombre={clienteSeleccionado.nombre} telefono={clienteSeleccionado.telefono} size={40} />
-                <h3>{clienteSeleccionado.nombre || clienteSeleccionado.telefono}</h3>
+                <div>
+                  <h3 style={{ margin: 0 }}>{clienteSeleccionado.nombre || 'Sin nombre'}</h3>
+                  <span style={{ fontSize: '13px', color: '#667781' }}>{formatPhone(clienteSeleccionado.telefono)}</span>
+                </div>
               </div>
-              <div className="toggle-container">
-                <label>Modo IA</label>
-                <input type="checkbox" checked={clienteSeleccionado.modoIaActivo} onChange={toggleIA} />
-              </div>
-            </div>
 
-            <div className="messages-area">
-              {mensajes.map(m => (
-                <div key={m.id} className={`message-row ${m.rol}`}>
-                  <div className="message-bubble">
-                    {m.contenido}
-                    <div className="message-time">
-                      {new Date(m.fecha).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-                      {/* Doble check azul simulado */}
-                      {m.rol === 'assistant' && <span className="check-marks"> ✓✓</span>}
+              <div className="messages-area">
+                {mensajes.map(m => (
+                  <div key={m.id} className={`message-row ${m.rol}`}>
+                    <div className="message-bubble">
+                      {m.contenido}
+                      <div className="message-time">
+                        {new Date(m.fecha).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                        {/* Doble check azul simulado */}
+                        {m.rol === 'assistant' && <span className="check-marks"> ✓✓</span>}
+                      </div>
                     </div>
                   </div>
-                </div>
-              ))}
-              <div ref={messagesEndRef} />
-            </div>
+                ))}
+                <div ref={messagesEndRef} />
+              </div>
 
-            <form onSubmit={enviarMensaje} className="input-area">
-              <input
-                type="text"
-                value={nuevoMensaje}
-                onChange={e => setNuevoMensaje(e.target.value)}
-                placeholder="Escribe un mensaje..."
-              />
-              <button type="submit">
-                {/* Ícono de enviar de WhatsApp */}
-                <svg viewBox="0 0 24 24" width="24" height="24" fill="white">
-                  <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"></path>
-                </svg>
-              </button>
-            </form>
-          </>
-        ) : (
-          <div className="empty-state">
-            <h2>WhatsApp Web</h2>
-            <p>Selecciona un chat para comenzar</p>
-          </div>
+              <form onSubmit={enviarMensaje} className="input-area">
+                <input
+                  type="text"
+                  value={nuevoMensaje}
+                  onChange={e => setNuevoMensaje(e.target.value)}
+                  placeholder="Escribe un mensaje..."
+                />
+                <button type="submit">
+                  {/* Ícono de enviar de WhatsApp */}
+                  <svg viewBox="0 0 24 24" width="24" height="24" fill="white">
+                    <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"></path>
+                  </svg>
+                </button>
+              </form>
+            </>
+            ) : (
+            <div className="empty-state">
+              <h2>WhatsApp Web</h2>
+              <p>Selecciona un chat para comenzar</p>
+            </div>
         )}
+          </div>
       </div>
-    </div>
-  );
+      );
 }
